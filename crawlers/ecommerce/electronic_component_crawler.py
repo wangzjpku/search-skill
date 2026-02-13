@@ -200,6 +200,10 @@ class ElectronicComponentCrawler:
         except (ValueError, TypeError, AttributeError):
             return 0.0
 
+    def list_categories(self):
+        """列出所有元件类别"""
+        return [v for k, v in ComponentCategory.__dict__.items() if not k.startswith('_')]
+
     def get_mock_data(self, keyword, max_results=30):
         """获取模拟数据（当真实API不可用时）"""
         logger.info(f"生成模拟数据 - 关键词: {keyword}")
