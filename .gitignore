@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Output data
+output/
+*.json
+!requirements.txt
+!example.py
+!version.py
+
+# Debug files
+debug_page.html
+jd_*.html
+jd_*.png
+jd_*.json
+performance_test_results.json
+real_*.json
+gold_silver_*.json
+ultimate_*.json
+real_data_*.json
+ecommerce_data_*.json
+
+# Reports
+performance_report.html
+DATA_REPORT.txt
+
+# OS
+.DS_Store
+Thumbs.db
+nul
+
+# Build
+build.bat
+*.bat
