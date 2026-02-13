@@ -59,8 +59,12 @@ class BrowserCrawler:
         products = []
         keywords_encoded = '+'.join(keywords.split())
 
+        print(f"\n[进度] 启动浏览器...")
+        print(f"[进度] 正在加载页面...")
+
         with sync_playwright() as p:
             # 启动浏览器 (非headless模式用于调试)
+            print(f"[进度] 打开浏览器窗口...")
             browser = p.chromium.launch(
                 headless=False,
                 args=[
@@ -73,7 +77,7 @@ class BrowserCrawler:
             # 使用单个context和page
             context = browser.new_context(
                 user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                viewport={"width": 1920, "height": 1080}
+                viewport={"width": 1280, "height": 800}
             )
             page = context.new_page()
 
@@ -84,13 +88,17 @@ class BrowserCrawler:
                 });
             """)
 
+            print(f"[进度] 访问搜索页面...")
+
             for page_num in range(1, max_pages + 1):
                 url = f"https://search.smzdm.com/?c=home&s={keywords_encoded}&v=b&p={page_num}"
                 logger.info(f"请求第 {page_num}/{max_pages} 页: {keywords}")
+                print(f"[进度] 正在获取第 {page_num}/{max_pages} 页...")
 
                 try:
                     # 尝试多次
                     for attempt in range(3):
+                        print(f"[进度] 加载页面中 (尝试 {attempt+1}/3)...")
                         page.goto(url, timeout=self.timeout, wait_until="domcontentloaded")
                         page.wait_for_timeout(5000)  # 等待JS渲染
 
@@ -98,10 +106,12 @@ class BrowserCrawler:
 
                         # 检查是否被验证码拦截
                         if 'tcaptcha' in content or '验证码' in content:
-                            logger.warning(f"第 {attempt+1} 次尝试被验证码拦截，等待重试...")
+                            print(f"[警告] 被验证码拦截，等待重试...")
                             page.wait_for_timeout(5000)
                             continue
                         break
+
+                    print(f"[进度] 页面加载完成，解析数据...")
 
                     # 解析商品
                     from bs4 import BeautifulSoup
@@ -111,25 +121,30 @@ class BrowserCrawler:
                     item_feed = soup.find(id='feed-main-list')
                     if item_feed:
                         items = item_feed.find_all('li')
-                        logger.info(f"第 {page_num} 页找到 {len(items)} 个商品")
+                        print(f"[进度] 第 {page_num} 页找到 {len(items)} 个商品")
 
-                        for item in items:
+                        for idx, item in enumerate(items):
                             try:
                                 product = self._parse_item(item)
                                 if product:
                                     product["keyword"] = keywords
                                     products.append(product)
+                                    if (idx + 1) % 5 == 0:
+                                        print(f"[进度] 已解析 {idx+1}/{len(items)} 个商品...")
                             except Exception as e:
                                 logger.debug(f"解析商品失败: {e}")
                                 continue
                     else:
-                        logger.warning("未找到商品列表")
+                        print(f"[警告] 未找到商品列表")
 
                 except Exception as e:
                     logger.error(f"请求出错: {e}")
+                    print(f"[错误] {e}")
 
+            print(f"[进度] 关闭浏览器...")
             browser.close()
 
+        print(f"[完成] 共获取 {len(products)} 条数据")
         return products
 
     def _parse_item(self, item) -> Dict:
